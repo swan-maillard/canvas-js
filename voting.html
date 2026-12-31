@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voting Systems Simulator</title>
+    <meta name="description" content="Move candidates among a crowd of voters and see how the winner changes with the voting system.">
+    <meta name="theme-color" content="#ffffff">
     <link rel="stylesheet" href="style/voting.css">
     <script src="src/voting.js" type="text/javascript" defer></script>
     <link rel="shortcut icon" href="assets/voting-favicon.png" type="image/x-icon">
@@ -14,13 +16,11 @@
         <div class="topbar-text">
             <h1>Voting Systems Simulator</h1>
             <p class="subtitle">
-                Interactive companion to my college research on the French presidential voting system &mdash;
-                its flaws and the alternatives explored by mathematicians and statisticians.
+                Same voters, same candidates: see how the winner changes with the voting system.
             </p>
         </div>
         <a class="paper-link" href="docs/PPH%20Swan%20MAILLARD.pdf" target="_blank" rel="noopener">
-            <span class="paper-icon">PDF</span>
-            Read the paper <span class="paper-lang">(FR)</span>
+            Read the paper <span class="paper-lang">PDF, in French</span>
         </a>
     </header>
 
@@ -28,14 +28,41 @@
         <section class="canvas-card">
             <div class="canvas-header">
                 <h2>Political map</h2>
-                <div class="legend">Drag the candidates &middot; each dot is a voter</div>
+                <p class="legend">Each dot is a voter, in the colour of their vote. Drag the candidates to move them.</p>
+                <div class="actions">
+                    <button class="btn" id="redistribute" type="button">Shuffle voters</button>
+                    <button class="btn" id="reposition" type="button">Shuffle candidates</button>
+                </div>
             </div>
             <div class="canvas-wrap">
-                <canvas id="myCanvas"></canvas>
+                <canvas id="myCanvas" role="img" aria-label="Map of the voters and candidates. The results are written next to it."></canvas>
             </div>
         </section>
 
         <aside class="sidebar">
+            <div class="card">
+                <h2>Results</h2>
+
+                <div class="winner-display">
+                    <div>
+                        <div class="winner-label">Winner</div>
+                        <div class="winner-name" id="winner-name"></div>
+                    </div>
+                    <div class="winner-metric">
+                        <div class="winner-label" title="100% when every voter gets their first choice">Satisfaction</div>
+                        <div class="metric-value" id="satisfaction"></div>
+                    </div>
+                </div>
+
+                <h3>Votes</h3>
+                <div class="bar-chart" id="election-chart"></div>
+
+                <div id="poll-section" hidden>
+                    <h3>Poll before the vote</h3>
+                    <div class="bar-chart" id="poll-chart"></div>
+                </div>
+            </div>
+
             <div class="card">
                 <h2>Settings</h2>
 
@@ -62,7 +89,7 @@
                 </div>
 
                 <div class="field">
-                    <label for="honesty" class="field-label"><span>Voter behavior</span></label>
+                    <label for="honesty" class="field-label"><span>Voter behaviour</span></label>
                     <select id="honesty">
                         <option value="1">Honest voting</option>
                         <option value="0">Strategic voting</option>
@@ -78,44 +105,16 @@
                 </div>
 
                 <div class="field">
-                    <div class="field-label"><span>Candidates</span></div>
+                    <div class="field-label"><span>Candidates</span><span class="value-display">6 at most</span></div>
                     <div class="candidate-list" id="candidate-list"></div>
-                    <button class="btn" id="add-candidate">+ Add candidate</button>
+                    <button class="btn" id="add-candidate" type="button">Add a candidate</button>
                 </div>
 
                 <div class="field">
                     <label class="toggle-row">
                         <input type="checkbox" id="show-preferences">
-                        Show voter ↔ candidate links
+                        Link each voter to their choice
                     </label>
-                </div>
-
-                <div class="actions">
-                    <button class="btn" id="reposition">Reposition candidates</button>
-                    <button class="btn" id="redistribute">Shuffle voters</button>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>Results</h2>
-
-                <div class="winner-display">
-                    <div>
-                        <div class="winner-label">Winner</div>
-                        <div class="winner-name" id="winner-name">—</div>
-                    </div>
-                    <div class="winner-metric">
-                        <div class="winner-label">Satisfaction</div>
-                        <div class="metric-value" id="satisfaction">—</div>
-                    </div>
-                </div>
-
-                <h3>Election</h3>
-                <div class="bar-chart" id="election-chart"></div>
-
-                <div id="poll-section" hidden>
-                    <h3>Honest poll</h3>
-                    <div class="bar-chart" id="poll-chart"></div>
                 </div>
             </div>
         </aside>

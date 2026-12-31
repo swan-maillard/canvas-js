@@ -42,14 +42,6 @@ function parseHex(hex) {
     return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
 }
 
-function shadeColor(hex, percent) {
-    const { r, g, b } = parseHex(hex);
-    const f = percent / 100;
-    const mix = (c, t) => Math.round(c + (t - c) * Math.abs(f));
-    const target = f >= 0 ? 255 : 0;
-    return `rgb(${mix(r, target)}, ${mix(g, target)}, ${mix(b, target)})`;
-}
-
 function isLightColor(hex) {
     const { r, g, b } = parseHex(hex);
     return (r * 299 + g * 587 + b * 114) / 1000 > 160;
@@ -107,6 +99,13 @@ class Voter {
             ctx.closePath();
             ctx.fill();
         });
+
+        // A thin white edge keeps dots apart where they overlap
+        ctx.beginPath();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.arc(this.x, this.y, Voter.RADIUS + 0.5, 0, 2 * Math.PI);
+        ctx.stroke();
     }
 }
 
@@ -141,29 +140,21 @@ class Candidate {
 
         // Winner halo
         if (isWinner) {
-            const t = Date.now() / 600;
-            const pulse = 1 + 0.08 * (0.5 + 0.5 * Math.sin(t));
             ctx.save();
             ctx.fillStyle = this.color + '33';
             ctx.beginPath();
-            ctx.arc(this.x, this.y, r + 8 * pulse, 0, 2 * Math.PI);
+            ctx.arc(this.x, this.y, r + 9, 0, 2 * Math.PI);
             ctx.fill();
             ctx.restore();
         }
 
         // Main circle
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 3;
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
 
-        const grad = ctx.createRadialGradient(
-            this.x - r * 0.35, this.y - r * 0.35, r * 0.15,
-            this.x, this.y, r
-        );
-        grad.addColorStop(0, shadeColor(this.color, 22));
-        grad.addColorStop(1, this.color);
-        ctx.fillStyle = grad;
+        ctx.fillStyle = this.color;
         ctx.beginPath();
         ctx.arc(this.x, this.y, r, 0, 2 * Math.PI);
         ctx.fill();
@@ -171,9 +162,9 @@ class Candidate {
 
         // Border
         ctx.beginPath();
-        ctx.strokeStyle = shadeColor(this.color, -25);
-        ctx.lineWidth = isWinner ? 2.5 : 1.5;
-        ctx.arc(this.x, this.y, r, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.arc(this.x, this.y, r - 1, 0, 2 * Math.PI);
         ctx.stroke();
 
         // Eyes
@@ -201,21 +192,21 @@ class Candidate {
             this.#drawCrown(ctx, this.x, this.y - r - 6);
         }
 
-        ctx.font = '600 11px -apple-system, "Segoe UI", sans-serif';
+        ctx.font = '600 13px -apple-system, "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const padding = 6;
-        const textY = this.y + r + 14;
+        const padding = 8;
+        const textY = this.y + r + 16;
         const textWidth = ctx.measureText(this.name).width;
-        const pillH = 18;
+        const pillH = 22;
         const pillW = textWidth + padding * 2;
 
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
-        ctx.shadowBlur = 6;
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+        ctx.shadowBlur = 3;
         ctx.shadowOffsetY = 1;
         ctx.fillStyle = '#ffffff';
-        roundRect(ctx, this.x - pillW / 2, textY - pillH / 2, pillW, pillH, 9);
+        roundRect(ctx, this.x - pillW / 2, textY - pillH / 2, pillW, pillH, 6);
         ctx.fill();
         ctx.restore();
 
@@ -446,7 +437,7 @@ class Simulation {
     start(nbVoters = 300) {
         this.#generateVoters(nbVoters);
         DEFAULT_CANDIDATES.forEach(({ name, color }) =>
-            this.candidates.push(new Candidate(name, ...this.#randomPosition(), color))
+            this.candidates.push(new Candidate(name, ...this.#freePosition(), color))
         );
         this.#tick();
     }
@@ -467,7 +458,7 @@ class Simulation {
         const color = EXTRA_COLORS.find(c => !used.has(c)) ||
             `hsl(${Math.floor(Math.random() * 360)}, 70%, 55%)`;
         const name = `Candidate ${this.candidates.length + 1}`;
-        this.candidates.push(new Candidate(name, ...this.#randomPosition(), color));
+        this.candidates.push(new Candidate(name, ...this.#freePosition(), color));
     }
 
     removeCandidate(candidate) {
@@ -477,7 +468,7 @@ class Simulation {
 
     repositionCandidates() {
         this.candidates.forEach(c => {
-            const [x, y] = this.#randomPosition();
+            const [x, y] = this.#freePosition(c);
             c.x = x;
             c.y = y;
         });
@@ -518,6 +509,22 @@ class Simulation {
         ];
     }
 
+    /** A random place where a candidate and their name don't cover another one. */
+    #freePosition(self) {
+        const { width, height } = this.field;
+        const others = this.candidates.filter(c => c !== self);
+        let best = null;
+        for (let i = 0; i < 40; i++) {
+            const [x, y] = this.#randomPosition();
+            const px = Math.max(48, Math.min(width - 48, x));
+            const py = Math.max(48, Math.min(height - 60, y));
+            const gap = Math.min(Infinity, ...others.map(c => distance(px, py, c.x, c.y)));
+            if (!best || gap > best.gap) best = { gap, at: [px, py] };
+            if (gap > 110) break;
+        }
+        return best.at;
+    }
+
     #resizeCanvasToContainer() {
         const rect = this.canvas.parentElement.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
@@ -530,6 +537,11 @@ class Simulation {
         this.canvas.style.height = `${height}px`;
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+        // Everyone keeps their place on the map when it changes size
+        if (this.field.width) {
+            const kx = width / this.field.width, ky = height / this.field.height;
+            for (const p of [...this.voters, ...this.candidates]) { p.x *= kx; p.y *= ky; }
+        }
         this.field = { width, height };
     }
 
@@ -542,24 +554,33 @@ class Simulation {
             this.mouse.y = e.clientY - r.top;
             this.#updateCursor();
         };
-        this.canvas.addEventListener('mousemove', onMove);
-        this.canvas.addEventListener('mousedown', () => {
+        // A finger on a candidate moves it, anywhere else it scrolls the page.
+        this.canvas.addEventListener('touchstart', e => {
+            const r = this.canvas.getBoundingClientRect(), t = e.touches[0];
+            if (this.candidates.some(c => distance(t.clientX - r.left, t.clientY - r.top, c.x, c.y) <= Candidate.RADIUS + 6)) e.preventDefault();
+        }, { passive: false });
+        this.canvas.addEventListener('pointermove', onMove);
+        this.canvas.addEventListener('pointerdown', e => {
+            onMove(e);
             for (const c of this.candidates) {
-                if (distance(this.mouse.x, this.mouse.y, c.x, c.y) <= Candidate.RADIUS) {
+                if (distance(this.mouse.x, this.mouse.y, c.x, c.y) <= Candidate.RADIUS + 6) {
                     c.selected = true;
+                    this.canvas.setPointerCapture(e.pointerId);
                     this.mouse.draggedCandidate = c;
                     this.canvas.style.cursor = 'grabbing';
                     break;
                 }
             }
         });
-        window.addEventListener('mouseup', () => {
+        const release = () => {
             if (this.mouse.draggedCandidate) {
                 this.mouse.draggedCandidate.selected = false;
                 this.mouse.draggedCandidate = null;
                 this.#updateCursor();
             }
-        });
+        };
+        this.canvas.addEventListener('pointerup', release);
+        this.canvas.addEventListener('pointercancel', release);
     }
 
     #updateCursor() {
@@ -786,6 +807,7 @@ class UiController {
             swatch.style.background = candidate.color;
             const colorInput = document.createElement('input');
             colorInput.type = 'color';
+            colorInput.setAttribute('aria-label', `Colour of ${candidate.name}`);
             colorInput.value = candidate.color;
             colorInput.addEventListener('input', e => {
                 candidate.color = e.target.value;
@@ -795,6 +817,7 @@ class UiController {
 
             const nameInput = document.createElement('input');
             nameInput.type = 'text';
+            nameInput.setAttribute('aria-label', 'Name');
             nameInput.className = 'candidate-name';
             nameInput.value = candidate.name;
             nameInput.addEventListener('input', e => {
@@ -803,7 +826,8 @@ class UiController {
 
             const removeBtn = document.createElement('button');
             removeBtn.className = 'btn-remove';
-            removeBtn.title = 'Remove';
+            removeBtn.type = 'button';
+            removeBtn.setAttribute('aria-label', `Remove ${candidate.name}`);
             removeBtn.innerHTML = '&times;';
             removeBtn.addEventListener('click', () => {
                 this.sim.removeCandidate(candidate);
@@ -823,11 +847,11 @@ class UiController {
         const winner = this.sim.election.winner;
 
         if (winner) {
-            this.winnerName.textContent = winner.name;
-            this.winnerName.style.color = winner.color;
+            this.#setText(this.winnerName, winner.name);
+            this.winnerName.style.setProperty('--dot', winner.color);
         } else {
-            this.winnerName.textContent = 'Tie';
-            this.winnerName.style.color = 'var(--text-muted)';
+            this.#setText(this.winnerName, 'Tie');
+            this.winnerName.style.setProperty('--dot', '#b4b8c4');
         }
 
         const candidates = this.sim.candidates;
@@ -840,51 +864,38 @@ class UiController {
         }
 
         const sat = this.sim.getSatisfaction();
-        this.satisfaction.textContent = sat === null ? '—' : `${Math.round(sat * 100)}%`;
+        this.#setText(this.satisfaction, sat === null ? 'n/a' : `${Math.round(sat * 100)}%`);
+    }
+
+    /** Runs on every frame, so the page is only touched when something changed. */
+    #setText(el, text) {
+        if (el.textContent !== text) el.textContent = text;
     }
 
     #renderBars(host, candidates, valueFn, total) {
-        host.innerHTML = '';
         const max = Math.max(1, ...candidates.map(valueFn));
         const sorted = [...candidates].sort((a, b) => valueFn(b) - valueFn(a));
 
-        if (sorted.length === 0) {
-            host.innerHTML = '<div class="hint">No candidates.</div>';
-            return;
-        }
-
-        sorted.forEach(c => {
-            const value = valueFn(c);
-            const pct = total > 0 ? (value / total) * 100 : 0;
-            const barWidth = (value / max) * 100;
-
+        while (host.children.length > sorted.length) host.lastChild.remove();
+        while (host.children.length < sorted.length) {
             const row = document.createElement('div');
             row.className = 'bar-row';
-            row.innerHTML = `
-                <div class="bar-info">
-                    <div class="bar-name">
-                        <span class="swatch" style="background:${c.color}"></span>
-                        ${escapeHtml(c.name)}
-                    </div>
-                    <div class="bar-track">
-                        <div class="bar-fill" style="width:${barWidth}%;background:${c.color}"></div>
-                    </div>
-                </div>
-                <div class="bar-pct">${formatPercent(pct)}</div>
-            `;
+            row.innerHTML = '<span class="bar-name"></span><span class="bar-pct"></span><span class="bar-track"><span class="bar-fill"></span></span>';
             host.appendChild(row);
+        }
+
+        sorted.forEach((c, i) => {
+            const row = host.children[i], [name, pct, track] = row.children, fill = track.firstChild;
+            this.#setText(name, c.name);
+            this.#setText(pct, formatPercent(total > 0 ? (valueFn(c) / total) * 100 : 0));
+            const look = `width:${((valueFn(c) / max) * 100).toFixed(1)}%;background:${c.color}`;
+            if (row.dataset.look !== look) { row.dataset.look = look; fill.style.cssText = look; }
         });
     }
 }
 
 
 /* ---------- Small helpers ---------- */
-
-function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-}
 
 function formatPercent(p) {
     if (!isFinite(p)) return '0%';
