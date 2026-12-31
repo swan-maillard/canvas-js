@@ -1,19 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Nappe</title>
-    <link rel="stylesheet" href="style/style.css">
-    <script src="src/main.js" type="text/javascript" defer></script>
-    <script src="src/nappe.js" type="text/javascript" defer></script>
-</head>
-<body>
-<div id="indication">
-    Press SPACE to start then drag to cut links <br>
-    <span style="font-size: 15px">Click on nodes to switch a fixed point, drag from a node to another to create a link.</span>
-</div>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Cloth | Canvas JS Experiments</title>
+        <meta name="description" content="A cloth simulation on a canvas." />
+        <meta name="theme-color" content="#cfe0e6" />
+        <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="style/sketch.css" />
+        <style>
+            :root {
+                --ground: #cfe0e6;
+                --ink: #1f3a46;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="stage"></canvas>
+        <header class="head">
+            <a id="back-to-menu" href="./">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5" /></svg>
+                All experiments
+            </a>
+            <h1>Cloth</h1>
+            <p id="hint">Drag to cut</p>
+        </header>
+        <div class="tools">
+            <button id="edit" type="button">Stop to edit</button>
+            <button id="reset" class="second" type="button">Reset</button>
+        </div>
+        <script type="module">
+            import {open} from "./src/Stage.js";
+            import {Cloth} from "./src/sketches/Cloth.js";
+            const cloth = open(Cloth);
+            const [edit, reset, hint] = ["edit", "reset", "hint"].map((id) => document.getElementById(id));
 
-<canvas id="myCanvas"></canvas>
-
-</body>
+            const setEditing = (editing) => {
+                cloth.editing = editing;
+                edit.textContent = editing ? "Start" : "Stop to edit";
+                hint.textContent = editing
+                    ? "Click on a knot to pin it, drag between two knots to tie them"
+                    : "Drag to cut";
+            };
+            edit.addEventListener("click", () => setEditing(!cloth.editing));
+            reset.addEventListener("click", () => cloth.reset());
+            addEventListener("keydown", (e) => {
+                if (e.key !== " " || e.target.closest("button, a")) return;
+                e.preventDefault();
+                setEditing(!cloth.editing);
+            });
+        </script>
+    </body>
 </html>

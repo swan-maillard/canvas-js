@@ -1,0 +1,124 @@
+.panel {
+    position: fixed;
+    top: 50%;
+    right: 1.75rem;
+    width: 24rem;
+    padding: 1.5rem;
+    border-radius: 6px;
+    background: #123f63;
+    transform: translateY(-50%);
+}
+
+.lesson p {
+    min-height: 5.6rem;
+    font-size: 1.1875rem;
+    line-height: 1.4;
+}
+
+.steps {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0 1.5rem;
+}
+
+.steps span {
+    margin-left: auto;
+    color: #b8d2e6;
+    font-variant-numeric: tabular-nums;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th,
+td {
+    padding: 0.5rem 0.45rem;
+    border-top: 1px solid #2f6a96;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+thead th {
+    border-top: 0;
+    color: #b8d2e6;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+th:nth-child(1) {
+    width: 14%;
+}
+
+th:nth-child(4),
+th:nth-child(5) {
+    width: 10%;
+}
+
+td output {
+    display: block;
+    color: var(--colour);
+    font-weight: 650;
+}
+
+td input[type="range"] {
+    width: 100%;
+    height: 1.5rem;
+    accent-color: var(--colour);
+}
+
+.zero {
+    color: #b8d2e6;
+}
+
+.on {
+    background: #1f5d8c;
+    box-shadow: inset 0 0 0 2px var(--colour, #f2f7fb);
+}
+
+.tip {
+    margin-top: 1rem;
+    color: #b8d2e6;
+}
+
+.tip strong {
+    color: #ffd84a;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+    .panel {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        max-height: 52%;
+        padding: 1rem;
+        border-radius: 0;
+        overflow-y: auto;
+        transform: none;
+    }
+
+    .lesson p {
+        min-height: 4.2rem;
+        font-size: 1rem;
+    }
+
+    .steps {
+        margin: 0.4rem 0 0.75rem;
+    }
+
+    th,
+    td {
+        padding: 0.25rem 0.4rem;
+    }
+
+    #hint,
+    .tip {
+        display: none;
+    }
+}

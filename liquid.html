@@ -1,23 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Liquid</title>
-  <link rel="stylesheet" href="style/style.css">
-  <script src="src/main.js" type="text/javascript" defer></script>
-  <script src="src/liquid.js" type="text/javascript" defer></script>
-  <style>
-    canvas {
-      background: black!important;
-    }
-    #myCanvas {
-      filter: blur(10px) contrast(20);
-    }
-  </style>
-</head>
-<body>
-
-<canvas id="myCanvas"></canvas>
-
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Slime | Canvas JS Experiments</title>
+        <meta name="description" content="Circles that merge when they are close to each other." />
+        <meta name="theme-color" content="#cabfed" />
+        <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="style/sketch.css" />
+        <style>
+            :root {
+                --ground: #cabfed;
+                --ink: #33235c;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="stage"></canvas>
+        <header class="head">
+            <a id="back-to-menu" href="./">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5" /></svg>
+                All experiments
+            </a>
+            <h1>Slime</h1>
+            <p id="hint">Hold the click to squeeze</p>
+        </header>
+        <script type="module">
+            import {open} from "./src/Stage.js";
+            import {Slime} from "./src/sketches/Slime.js";
+            open(Slime);
+        </script>
+    </body>
 </html>

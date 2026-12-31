@@ -1,19 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Wave Function Collapse</title>
-    <link rel="stylesheet" href="style/style.css">
-    <script src="src/main.js" type="text/javascript" defer></script>
-    <script src="src/waveFunctionCollapse.js" type="text/javascript" defer></script>
-</head>
-<body>
-<canvas id="canvas"></canvas>
-<div id="informations">
-    <span id="title">Informations</span><br>
-    Position : <span id="position"></span><br>
-    Type : <span id="type"></span><br>
-    Voisins Autorisés : <span id="allowedTiles"></span>
-</div>
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Wave Function Collapse | Canvas JS Experiments</title>
+        <meta name="description" content="A map generated with the wave function collapse algorithm." />
+        <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="style/sketch.css" />
+        <style>
+            :root {
+                --ground: #ffffff;
+                --ink: #20303a;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="stage"></canvas>
+        <header class="head solid">
+            <a id="back-to-menu" href="./">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5" /></svg>
+                All experiments
+            </a>
+            <h1>Wave Function Collapse</h1>
+            <p id="hint">Hover a square to see its options</p>
+        </header>
+        <div class="tools">
+            <button id="reset" type="button">New map</button>
+            <button id="pause" class="second" type="button">Pause</button>
+            <button id="one" class="second" type="button">One step</button>
+        </div>
+        <script type="module">
+            import {open} from "./src/Stage.js";
+            import {WaveFunctionCollapse} from "./src/sketches/WaveFunctionCollapse.js";
+            const map = open(WaveFunctionCollapse);
+            const [reset, pause, one, hint] = ["reset", "pause", "one", "hint"].map((id) =>
+                document.getElementById(id),
+            );
+            const help = hint.textContent;
+
+            const setPaused = (paused) => {
+                map.paused = paused;
+                pause.textContent = paused ? "Continue" : "Pause";
+            };
+            reset.addEventListener("click", () => {
+                map.reset();
+                setPaused(false);
+            });
+            pause.addEventListener("click", () => setPaused(!map.paused));
+            one.addEventListener("click", () => {
+                setPaused(true);
+                map.chooseOne();
+            });
+            document.querySelector("#stage").addEventListener("pointermove", () => {
+                const square = map.underPointer();
+                hint.textContent = square ? square.names.join(", ") : help;
+            });
+        </script>
+    </body>
 </html>

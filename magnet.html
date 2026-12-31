@@ -1,15 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Magnet</title>
-    <link rel="stylesheet" href="style/style.css">
-    <script src="src/main.js" type="text/javascript" defer></script>
-    <script src="src/magnet.js" type="text/javascript" defer></script>
-</head>
-<body>
-
-<canvas id="myCanvas"></canvas>
-
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Magnet | Canvas JS Experiments</title>
+        <meta name="description" content="Dots that move away from the mouse." />
+        <meta name="theme-color" content="#17171d" />
+        <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="style/sketch.css" />
+        <style>
+            :root {
+                --ground: #17171d;
+                --ink: #f1f1f4;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="stage"></canvas>
+        <header class="head solid">
+            <a id="back-to-menu" href="./">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5" /></svg>
+                All experiments
+            </a>
+            <h1>Magnet</h1>
+            <p id="hint">Click for a stronger push</p>
+        </header>
+        <script type="module">
+            import {open} from "./src/Stage.js";
+            import {Magnet} from "./src/sketches/Magnet.js";
+            open(Magnet);
+        </script>
+    </body>
 </html>

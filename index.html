@@ -1,103 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Canvas-JS Projects</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        header {
-            background: #333;
-            color: #fff;
-            padding: 10px 20px;
-            text-align: center;
-        }
-        h1 {
-            margin: 0;
-        }
-        main {
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-        section {
-            margin-bottom: 20px;
-            overflow: auto;
-            height: 100%;
-        }
-        a {
-            text-decoration: none;
-            color: #007BFF;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-        footer {
-            text-align: center;
-            padding: 10px 0;
-            margin-top: 20px;
-            background: #333;
-            color: #fff;
-        }
-    </style>
-</head>
-<body>
-
-<header>
-    <h1>Canvas-JS Projects</h1>
-</header>
-
-<main>
-    <section>
-        <ul>
-            <li>
-                <strong>Connected rods animation:</strong> <a href="bielle.html" target="_blank">View Project</a>
-                <p>Simulates the dynamics of a connected rods mechanism, demonstrating rotational movements of connected solid shapes.</p>
-            </li>
-            <li>
-                <strong>Slimey liquid animation:</strong> <a href="liquid.html" target="_blank">View Project</a>
-                <p>An attempt to simulate slimey liquid particles.</p>
-            </li>
-            <li>
-                <strong>Repulsive magnetic mouse:</strong> <a href="magnet.html" target="_blank">View Project</a>
-                <p>Simulates particles repelled by the mouse and returning to original positions when not influenced.</p>
-            </li>
-            <li>
-                <strong>Fabric simulation:</strong> <a href="nappe.html" target="_blank">View Project</a>
-                <p>Simulates fabric behavior using a grid of nodes linked by springs and influenced by gravity, with possibility to lock nodes and add / cut links.</p>
-            </li>
-            <li>
-                <strong>Robotic arm animation:</strong> <a href="robot.html" target="_blank">View Project</a>
-                <p>Simulates a robotic arm with multiple joints, allowing users to interact and control joint angles and distances.</p>
-            </li>
-            <li>
-                <strong>Strabulin:</strong> <a href="strabulin.html" target="_blank">View Project</a>
-                <p>A friendly character very intrigued by the mouse!</p>
-            </li>
-            <li>
-                <strong>Voting system simulation:</strong> <a href="voting.html" target="_blank">View Project</a>
-                <p>Demonstrates a voting system using different strategies based on voters' distances to candidates.</p>
-            </li>
-        </ul>
-    </section>
-</main>
-
-<footer>
-    Code by Swan
-</footer>
-
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Canvas JS Experiments</title>
+        <meta name="description" content="Little projects made while exploring the JavaScript canvas." />
+        <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="style/home.css" />
+        <script type="module" src="src/home.js"></script>
+    </head>
+    <body>
+        <div class="page">
+            <header class="top">
+                <h1>Canvas JS Experiments</h1>
+                <p>Little projects I made while exploring the JavaScript canvas.</p>
+            </header>
+            <main>
+                <ul class="sketches">
+                    <li style="--ground: #cfe0e6">
+                        <a href="nappe.html">
+                            <canvas data-sketch="Cloth" aria-hidden="true"></canvas>
+                            <h2>Cloth</h2>
+                            <p>A grid of points linked together, with gravity. Dragging the mouse cuts the links.</p>
+                        </a>
+                    </li>
+                    <li style="--ground: #1d5583">
+                        <a href="robot.html">
+                            <canvas data-sketch="RobotArm" aria-hidden="true"></canvas>
+                            <h2>Robot arm</h2>
+                            <p>
+                                I made it for a course presentation, to have a visual representation of the DH table of
+                                a robot.
+                            </p>
+                        </a>
+                    </li>
+                    <li style="--ground: #f4a259">
+                        <a href="strabulin.html">
+                            <canvas data-sketch="Strabulin" aria-hidden="true"></canvas>
+                            <h2>Strabulin</h2>
+                            <p>His eyes follow the mouse, and his face changes at every refresh.</p>
+                        </a>
+                    </li>
+                    <li style="--ground: #cabfed">
+                        <a href="liquid.html">
+                            <canvas data-sketch="Slime" aria-hidden="true"></canvas>
+                            <h2>Slime</h2>
+                            <p>Circles that merge when they are close to each other.</p>
+                        </a>
+                    </li>
+                    <li style="--ground: #17171d">
+                        <a href="magnet.html">
+                            <canvas data-sketch="Magnet" aria-hidden="true"></canvas>
+                            <h2>Magnet</h2>
+                            <p>Dots that move away from the mouse, then go back to their place.</p>
+                        </a>
+                    </li>
+                    <li style="--ground: #eef1f2">
+                        <a href="waveFunctionCollapse.html">
+                            <canvas data-sketch="WaveFunctionCollapse" aria-hidden="true"></canvas>
+                            <h2>Wave Function Collapse</h2>
+                            <p>
+                                An algorithm that generates a map. Each square chosen limits what its neighbours can be.
+                            </p>
+                        </a>
+                    </li>
+                    <li class="wide" style="--ground: #e4e9eb">
+                        <a href="bielle.html">
+                            <canvas data-sketch="SliderCrank" aria-hidden="true"></canvas>
+                            <h2>Slider-Crank</h2>
+                            <p>
+                                I made it while preparing for a mechanics exam at INSA, because I wanted a break from
+                                studying and I found it fun.
+                            </p>
+                        </a>
+                    </li>
+                </ul>
+            </main>
+            <footer>
+                Swan Maillard,
+                <a href="https://github.com/swan-maillard/canvas-js" target="_blank" rel="noopener">code on GitHub</a>.
+                Icon by <a href="https://loading.io/icon/vjaihi" target="_blank" rel="noopener">Loading.io</a>.
+            </footer>
+        </div>
+    </body>
 </html>
